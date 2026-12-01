@@ -8,7 +8,7 @@ on:
 
 jobs:
   quality:
-    uses: flipslidersand-labs/qa-workflows/.github/workflows/python-test.yml@ci/python-test-type-check  # TEMP: qa-workflows#145 マージ後に @main へ戻す
+    uses: flipslidersand-labs/qa-workflows/.github/workflows/python-test.yml@main
     with:
       install-command: pip install -r requirements.txt -r requirements-dev.txt
       ruff-version: "0.17.3"
