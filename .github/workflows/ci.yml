@@ -8,14 +8,18 @@ on:
 
 jobs:
   quality:
-    uses: flipslidersand-labs/qa-workflows/.github/workflows/python-test.yml@main
+    uses: flipslidersand-labs/qa-workflows/.github/workflows/python-test.yml@ci/python-test-type-check  # TEMP: qa-workflows#145 マージ後に @main へ戻す
     with:
       install-command: pip install -r requirements.txt -r requirements-dev.txt
       ruff-version: "0.17.3"
       coverage-threshold: 90
+      # 型チェックは警告扱い(#21-#23 完了後に strict 化 = type-check-mode を block に)
+      type-check: pyright
+      type-check-mode: warn
+      type-check-paths: collectors/ oss_radar/ ingest.py search.py mcp_server.py models.py
 
   audit:
-    name: Audit & type check
+    name: Audit
     runs-on: ${{ vars.GATE_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
@@ -30,7 +34,3 @@ jobs:
 
       - name: Audit dependencies (pip-audit)
         run: pip install pip-audit && pip-audit -r requirements.txt -r requirements-dev.txt
-
-      - name: Type check (pyright)
-        run: pyright --pythonversion 3.12 collectors/ oss_radar/ ingest.py search.py mcp_server.py models.py
-        continue-on-error: true  # 型チェックは警告扱い（#21-#23 完了後に strict 化）
