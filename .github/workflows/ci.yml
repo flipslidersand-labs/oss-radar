@@ -18,19 +18,4 @@ jobs:
       type-check-mode: warn
       type-check-paths: collectors/ oss_radar/ ingest.py search.py mcp_server.py models.py
 
-  audit:
-    name: Audit
-    runs-on: ${{ vars.GATE_RUNNER || 'ubuntu-latest' }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt -r requirements-dev.txt
-
-      - name: Audit dependencies (pip-audit)
-        run: pip install pip-audit && pip-audit -r requirements.txt -r requirements-dev.txt
+  # pip-audit は audit.yml へ移動(新規脆弱性で無関係な PR を止めない・週次 schedule で検知)

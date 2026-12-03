@@ -1,0 +1,74 @@
+name: audit
+
+# 依存の脆弱性スキャン(pip-audit)。
+# 新規の脆弱性は外部要因で、無関係な PR を止めない:
+#   - PR: 依存の入力ファイル(requirements*.txt / 本ファイル)が変わった時だけ失敗扱い。
+#         それ以外の PR は警告に落とす(job は緑)
+#   - main への push / 週次 schedule / 手動: 常に失敗扱い(ここで新規脆弱性を検知する)
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # 毎週月曜 03:00 UTC。失敗した schedule run が検知の通知になる
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit
+    runs-on: ${{ vars.GATE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # PR の merge commit と base(HEAD^1)の差分で入力ファイルの変更を見る。
+      # 差分が取れない時は enforce=true(fail-closed)
+      - name: Decide enforcement
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          enforce=true
+          if [ "$EVENT" = "pull_request" ]; then
+            if changed=$(git diff --name-only HEAD^1 HEAD); then
+              if printf '%s\n' "$changed" | grep -qE '^requirements(-dev)?\.txt$|^\.github/workflows/audit\.yml$'; then
+                enforce=true
+              else
+                enforce=false
+              fi
+            else
+              echo "::warning title=audit::git diff に失敗したため enforce にします"
+            fi
+          fi
+          echo "enforce=$enforce" >> "$GITHUB_OUTPUT"
+          echo "event=$EVENT enforce=$enforce"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Audit dependencies (pip-audit)
+        id: scan
+        continue-on-error: ${{ steps.gate.outputs.enforce != 'true' }}
+        run: pip install pip-audit && pip-audit -r requirements.txt -r requirements-dev.txt
+
+      - name: Warn (not enforced)
+        if: steps.scan.outcome == 'failure' && steps.gate.outputs.enforce != 'true'
+        run: |
+          echo "::warning title=audit::pip-audit が失敗しましたが、この PR は requirements*.txt を変更していないため警告にします。main / 週次 schedule で検知します"
+          {
+            echo "### audit: 脆弱性あり (入力ファイル未変更の PR・job は緑)"
+            echo "この PR の変更で起きた問題ではありません。main と週次 schedule の run を確認してください。"
+          } >> "$GITHUB_STEP_SUMMARY"
