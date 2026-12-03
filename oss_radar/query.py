@@ -34,7 +34,7 @@ def build_filter(
     if source:
         conditions.append(FieldCondition(key="source", match=MatchValue(value=source)))
     if since:
-        conditions.append(FieldCondition(key="fetched_at", range=DatetimeRange(gte=since)))
+        conditions.append(FieldCondition(key="fetched_at", range=DatetimeRange.model_validate({"gte": since})))
     return Filter(must=conditions) if conditions else None
 
 
