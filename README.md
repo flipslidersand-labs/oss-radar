@@ -197,6 +197,7 @@ Checks:
 
 - `bestofjs.org` has no public REST API, so GitHub Search API (JS/TS) is used as an alternative
 - embedding-svc requires `X-API-Key` header + `collection`/`mode` fields
+- CI requires the repository/organization variable `GATE_RUNNER` (e.g. `ubuntu-latest`). Workflows reference it without a default; if it is unset, jobs cannot be scheduled
 
 ---
 
@@ -390,3 +391,4 @@ crontab に追加 (`crontab -e`):
 
 - `bestofjs.org` は公開 REST API を持たないため、GitHub Search API (JS/TS) で代替
 - embedding-svc は `X-API-Key` ヘッダー + `collection`/`mode` フィールド必須
+- CI にはリポジトリ/組織変数 `GATE_RUNNER`(例: `ubuntu-latest`)の設定が必須。workflow は既定値なしで参照するため、未設定だとジョブが割り当てられない

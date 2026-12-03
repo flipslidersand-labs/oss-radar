@@ -21,7 +21,7 @@ permissions:
 jobs:
   audit:
     name: Audit
-    runs-on: ${{ vars.GATE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.GATE_RUNNER }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
