@@ -42,7 +42,10 @@ def collect(since: str = "daily") -> list[Repo]:
         name_tag = article.select_one("h2 a")
         if not name_tag:
             continue
-        full_name = name_tag.get("href", "").lstrip("/")
+        href = name_tag.get("href")
+        if not isinstance(href, str):
+            continue
+        full_name = href.lstrip("/")
         if "/" not in full_name:
             continue
 

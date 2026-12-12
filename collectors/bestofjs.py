@@ -45,6 +45,9 @@ def _fetch_lang(lang: str, headers: dict, since: str, per_lang: int, now: str) -
         except httpx.RequestError as e:
             print(f"  [bestofjs] {lang}: {prefix}request error — {e}")
             return []
+    else:
+        # 2 回とも break/return せずに抜けることはないが、型チェッカに r の確定を伝えるための保険
+        return []
 
     repos = []
     for item in r.json().get("items", []):
