@@ -89,6 +89,8 @@ def main(skip_ossinsight: bool, skip_bestofjs: bool, days_back: int, dry_run: bo
     source_counts: dict[str, int] = {}
     source_stats: dict[str, tuple[int, float]] = {}
     errors: list[dict] = []
+    attempted = 0
+    failed = 0
 
     sources = [
         Source(
@@ -127,9 +129,11 @@ def main(skip_ossinsight: bool, skip_bestofjs: bool, days_back: int, dry_run: bo
         t0 = time.monotonic()
         succeeded = False
         for label, collect in src.variants:
+            attempted += 1
             try:
                 repos = collect()
             except Exception as e:
+                failed += 1
                 click.echo(f"  ✗ {label + ': ' if label else ''}{e}", err=True)
                 errors.append(
                     {
@@ -160,7 +164,20 @@ def main(skip_ossinsight: bool, skip_bestofjs: bool, days_back: int, dry_run: bo
             errors=errors,
             elapsed_sec=time.monotonic() - t_start,
         )
+        _exit_if_all_failed(attempted, failed)
         return
+
+    if attempted and failed == attempted:
+        # 全ソース失敗: 0 件の snapshot を書かずに summary だけ出して非 0 で終わる
+        _emit_summary(
+            source_counts=source_counts,
+            total_raw=len(all_repos),
+            deduped=len(deduped),
+            upserted=0,
+            errors=errors,
+            elapsed_sec=time.monotonic() - t_start,
+        )
+        _exit_if_all_failed(attempted, failed)
 
     click.echo(f"\nQdrant ({COLLECTION}) へ ingest ...")
     count = ingest(
@@ -191,6 +208,13 @@ def main(skip_ossinsight: bool, skip_bestofjs: bool, days_back: int, dry_run: bo
             click.echo(f"  {source}: {n} count, {elapsed:.1f}s")
         except Exception as e:
             click.echo(f"  ✗ stats upsert ({source}): {e}", err=True)
+
+
+def _exit_if_all_failed(attempted: int, failed: int) -> None:
+    """全ソースが失敗したら非 0 で終わる。一部の失敗は従来どおり errors に残して 0。"""
+    if attempted and failed == attempted:
+        click.echo(f"全てのソースが失敗しました ({failed}/{attempted}) — exit 1", err=True)
+        raise SystemExit(1)
 
 
 def _emit_summary(
