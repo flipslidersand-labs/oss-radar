@@ -69,6 +69,23 @@ def test_source_failure_is_recorded_and_others_continue():
     ingest.assert_called_once()
 
 
+def test_every_source_failing_exits_non_zero():
+    boom = RuntimeError("down")
+    result, summary, ingest, _ = _run(gs=boom, ght=boom, bj=boom, oi=boom)
+    assert result.exit_code == 1
+    assert len(summary["errors"]) == 5  # github_search, gh_trending x2, bestofjs, ossinsight
+    assert summary["total_raw"] == 0
+    ingest.assert_not_called()
+
+
+def test_every_source_failing_exits_non_zero_in_dry_run():
+    boom = RuntimeError("down")
+    result, summary, ingest, _ = _run(args=["--dry-run"], gs=boom, ght=boom, bj=boom, oi=boom)
+    assert result.exit_code == 1
+    assert len(summary["errors"]) == 5
+    ingest.assert_not_called()
+
+
 def test_gh_trending_failure_per_period():
     _, summary, _, _ = _run(ght=RuntimeError("503"))
     assert {e["source"] for e in summary["errors"]} == {
