@@ -28,7 +28,7 @@ def _fetch_lang(client: httpx.Client, lang: str, now: str) -> list[Repo]:
         r.raise_for_status()
     except (httpx.HTTPStatusError, httpx.RequestError) as e:
         logger.warning("ossinsight fetch error lang=%r: %s", lang or "all", e)
-        return []
+        raise
 
     # ossinsight の Warning ヘッダーを検出してログに記録
     # 例: "199 - \"degraded data: star-event derived ranking unavailable\""

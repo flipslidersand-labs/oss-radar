@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import httpx
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -56,20 +57,23 @@ def test_returns_repos_on_success():
     assert repos[0].source == "ossinsight"
 
 
-def test_http_error_returns_empty():
+def test_http_error_raises():
     client = _mock_client(500)
-    assert _fetch_lang(client, "Go", NOW) == []
+    with pytest.raises(httpx.HTTPStatusError):
+        _fetch_lang(client, "Go", NOW)
 
 
-def test_404_returns_empty():
+def test_404_raises():
     client = _mock_client(404)
-    assert _fetch_lang(client, "Go", NOW) == []
+    with pytest.raises(httpx.HTTPStatusError):
+        _fetch_lang(client, "Go", NOW)
 
 
-def test_request_error_returns_empty():
+def test_request_error_raises():
     client = MagicMock(spec=httpx.Client)
     client.get.side_effect = httpx.RequestError("connection refused", request=MagicMock())
-    assert _fetch_lang(client, "Go", NOW) == []
+    with pytest.raises(httpx.RequestError):
+        _fetch_lang(client, "Go", NOW)
 
 
 def test_skips_empty_repo_name():
