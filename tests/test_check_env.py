@@ -73,3 +73,22 @@ def test_default_localhost_url_is_not_warned(monkeypatch, capsys):
         env_url=None,
     )
     assert err == ""
+
+
+def test_warns_on_remote_http_qdrant_url(monkeypatch, capsys):
+    monkeypatch.setattr(main, "EMBED_API_KEY", "secret")
+    monkeypatch.setattr(main, "EMBED_URL", "https://embed.example.com/embed/batch")
+    monkeypatch.setattr(main, "QDRANT_URL", "http://qdrant.example.com:6333")
+    monkeypatch.setattr(main, "QDRANT_API_KEY", "secret")
+    main._check_env(False)
+    err = capsys.readouterr().err
+    assert "QDRANT_API_KEY が平文" in err
+
+
+def test_no_qdrant_warning_on_dry_run(monkeypatch, capsys):
+    monkeypatch.setattr(main, "EMBED_API_KEY", "secret")
+    monkeypatch.setattr(main, "EMBED_URL", "https://embed.example.com/embed/batch")
+    monkeypatch.setattr(main, "QDRANT_URL", "http://qdrant.example.com:6333")
+    monkeypatch.setattr(main, "QDRANT_API_KEY", "secret")
+    main._check_env(True)
+    assert capsys.readouterr().err == ""
