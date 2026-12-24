@@ -37,7 +37,7 @@ from oss_radar.defaults import (
     DEFAULT_EMBED_URL,
     DEFAULT_QDRANT_URL,
 )
-from oss_radar.env_check import insecure_embed_url_warning
+from oss_radar.env_check import insecure_embed_url_warning, insecure_qdrant_url_warning
 from oss_radar.query import SearchClient
 
 load_dotenv()
@@ -196,9 +196,12 @@ def _check_env() -> None:
     warnings = []
     if not EMBED_API_KEY:
         warnings.append("EMBED_API_KEY が未設定です。embedding-svc の認証に失敗します")
-    insecure = insecure_embed_url_warning(EMBED_URL, EMBED_API_KEY)
-    if insecure:
-        warnings.append(insecure)
+    for insecure in (
+        insecure_embed_url_warning(EMBED_URL, EMBED_API_KEY),
+        insecure_qdrant_url_warning(QDRANT_URL, QDRANT_API_KEY),
+    ):
+        if insecure:
+            warnings.append(insecure)
     for w in warnings:
         print(f"[oss-radar MCP WARN] {w}", file=sys.stderr)
 
