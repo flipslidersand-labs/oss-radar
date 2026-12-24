@@ -24,7 +24,7 @@ from oss_radar.defaults import (
     DEFAULT_EMBED_URL,
     DEFAULT_QDRANT_URL,
 )
-from oss_radar.env_check import insecure_embed_url_warning
+from oss_radar.env_check import insecure_embed_url_warning, insecure_qdrant_url_warning
 
 load_dotenv()
 
@@ -44,6 +44,9 @@ def _check_env(dry_run: bool) -> None:
     insecure = insecure_embed_url_warning(EMBED_URL, EMBED_API_KEY)
     if not dry_run and insecure:
         warnings.append(insecure)
+    insecure_qdrant = insecure_qdrant_url_warning(QDRANT_URL, QDRANT_API_KEY)
+    if not dry_run and insecure_qdrant:
+        warnings.append(insecure_qdrant)
     for w in warnings:
         click.echo(f"[WARN] {w}", err=True)
 

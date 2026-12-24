@@ -20,7 +20,7 @@ from oss_radar.defaults import (
     DEFAULT_EMBED_URL,
     DEFAULT_QDRANT_URL,
 )
-from oss_radar.env_check import insecure_embed_url_warning
+from oss_radar.env_check import insecure_embed_url_warning, insecure_qdrant_url_warning
 from oss_radar.query import SearchClient
 
 load_dotenv()
@@ -55,9 +55,12 @@ def search(
     since: str | None,
     limit: int,
 ):
-    insecure = insecure_embed_url_warning(EMBED_URL, EMBED_API_KEY)
-    if insecure:
-        click.echo(f"[WARN] {insecure}", err=True)
+    for insecure in (
+        insecure_embed_url_warning(EMBED_URL, EMBED_API_KEY),
+        insecure_qdrant_url_warning(QDRANT_URL, QDRANT_API_KEY),
+    ):
+        if insecure:
+            click.echo(f"[WARN] {insecure}", err=True)
     client = SearchClient(QDRANT_URL, EMBED_URL, EMBED_API_KEY, EMBED_COLLECTION, QDRANT_API_KEY)
     results = client.search(
         query,
