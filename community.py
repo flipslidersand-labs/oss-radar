@@ -19,6 +19,7 @@ from oss_radar.defaults import (
     DEFAULT_EMBED_URL,
     DEFAULT_QDRANT_URL,
 )
+from oss_radar.env_check import insecure_embed_url_warning, insecure_qdrant_url_warning
 
 load_dotenv()
 
@@ -43,6 +44,13 @@ def dedup(posts) -> list:
 @click.option("--dry-run", is_flag=True, default=False, help="Qdrant に書かず結果だけ表示")
 def main(dry_run: bool):
     from collectors import hatena, hn, zenn
+
+    for insecure in (
+        insecure_embed_url_warning(EMBED_URL, EMBED_API_KEY),
+        insecure_qdrant_url_warning(QDRANT_URL, QDRANT_API_KEY),
+    ):
+        if insecure:
+            click.echo(f"[WARN] {insecure}", err=True)
 
     all_posts = []
     for name, mod in (("hn", hn), ("zenn", zenn), ("hatena", hatena)):
