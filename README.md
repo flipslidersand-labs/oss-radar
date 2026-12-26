@@ -7,6 +7,16 @@ Release type: `service`
 
 ---
 
+## Status / 現状
+
+- Updated: 2026-12-26
+- Stage: Collects trending OSS from four sources and offers semantic search. On 2026-12-03, run statistics were confirmed to be accumulating. No versioned release yet.
+- Next: Review PR #181 (missed fetch failures, #174) and PR #179 (lost license and topic data, #173).
+
+- 更新日: 2026-12-26
+- 段階: 4 つの情報源から OSS の流行を集め、意味で検索できる。統計の記録がたまっていることを 12-03 に確認した。版のリリースはまだない。
+- 次にやること: 取得の失敗を見逃す不具合(#174)の修正 PR #181 と、ライセンス情報が消える不具合(#173)の PR #179 を確認する。
+
 ## English
 
 GitHub trending collector & semantic search — collects OSS trends from multiple sources and stores them in Qdrant for semantic search.
