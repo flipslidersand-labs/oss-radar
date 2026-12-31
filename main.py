@@ -11,13 +11,14 @@ import json
 import os
 import sys
 import time
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 
 import click
 from dotenv import load_dotenv
 
+from models import Repo
 from oss_radar.defaults import (
     DEFAULT_COLLECTION,
     DEFAULT_EMBED_COLLECTION,
@@ -48,14 +49,22 @@ def _check_env(dry_run: bool) -> None:
         click.echo(f"[WARN] {w}", err=True)
 
 
-def dedup(repos) -> list:
-    seen: set[str] = set()
-    result = []
-    for r in repos:
-        if r.full_name and r.full_name not in seen:
-            seen.add(r.full_name)
-            result.append(r)
-    return result
+def dedup(repos: Iterable[Repo]) -> list[Repo]:
+    """最初の収集結果を優先し、未取得のライセンスとトピックを補う。"""
+    by_name: dict[str, Repo] = {}
+    for repo in repos:
+        if not repo.full_name:
+            continue
+        first = by_name.get(repo.full_name)
+        if first is None:
+            by_name[repo.full_name] = repo
+            continue
+
+        license_id = first.license or repo.license
+        topics = first.topics or repo.topics
+        if license_id != first.license or topics != first.topics:
+            by_name[repo.full_name] = replace(first, license=license_id, topics=list(topics))
+    return list(by_name.values())
 
 
 @dataclass

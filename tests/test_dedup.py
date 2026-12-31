@@ -58,3 +58,35 @@ def test_dedup_keeps_first_occurrence():
     result = dedup(repos)
     assert len(result) == 1
     assert result[0].stars == 100
+
+
+def test_dedup_fills_missing_license_and_topics_without_mutating_sources():
+    first = _repo("owner/a", stars=100)
+    later = _repo("owner/a", stars=999)
+    later.license = "MIT"
+    later.topics = ["python", "testing"]
+    other = _repo("owner/b")
+
+    result = dedup([first, other, later])
+
+    assert [r.full_name for r in result] == ["owner/a", "owner/b"]
+    assert result[0].license == "MIT"
+    assert result[0].topics == ["python", "testing"]
+    assert result[0].stars == 100
+    assert first.license is None
+    assert first.topics == []
+
+
+def test_dedup_keeps_the_first_known_value_for_each_field():
+    first = _repo("owner/a")
+    first.license = "Apache-2.0"
+    second = _repo("owner/a")
+    second.license = "MIT"
+    second.topics = ["python"]
+    third = _repo("owner/a")
+    third.topics = ["rust"]
+
+    [result] = dedup([first, second, third])
+
+    assert result.license == "Apache-2.0"
+    assert result.topics == ["python"]
