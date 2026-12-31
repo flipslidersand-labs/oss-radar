@@ -24,10 +24,10 @@ def _get_page(client: httpx.Client, params: dict, headers: dict) -> dict:
             if code in (429, 403):
                 reset = e.response.headers.get("X-RateLimit-Reset", "unknown")
                 print(
-                    f"  [github_search] rate limited (HTTP {code}, reset={reset}) — skipping",
+                    f"  [github_search] rate limited (HTTP {code}, reset={reset})",
                     file=sys.stderr,
                 )
-                return {}
+                raise
             if 500 <= code < 600 and attempt < _MAX_RETRIES:
                 wait = 2**attempt
                 print(
@@ -37,7 +37,7 @@ def _get_page(client: httpx.Client, params: dict, headers: dict) -> dict:
                 time.sleep(wait)
                 continue
             raise
-    return {}
+    raise RuntimeError("github_search: retries exhausted")
 
 
 def collect(token: str, days_back: int = 7, pages: int = 3) -> list[Repo]:

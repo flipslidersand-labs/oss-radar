@@ -4,6 +4,7 @@ bestofjs.org は公開 REST API を持たないため GitHub Search API で代�
 stars:>500 の JS/TS リポジトリを週次更新順で取得する。
 """
 
+import sys
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -40,14 +41,14 @@ def _fetch_lang(lang: str, headers: dict, since: str, per_lang: int, now: str) -
                 time.sleep(retry_after)
                 continue
             label = f"{prefix}failed — HTTP {code}" if attempt else f"HTTP {code}"
-            print(f"  [bestofjs] {lang}: {label}")
-            return []
+            print(f"  [bestofjs] {lang}: {label}", file=sys.stderr)
+            raise
         except httpx.RequestError as e:
-            print(f"  [bestofjs] {lang}: {prefix}request error — {e}")
-            return []
+            print(f"  [bestofjs] {lang}: {prefix}request error — {e}", file=sys.stderr)
+            raise
     else:
         # 2 回とも break/return せずに抜けることはないが、型チェッカに r の確定を伝えるための保険
-        return []
+        raise RuntimeError("bestofjs: retries exhausted")
 
     repos = []
     for item in r.json().get("items", []):

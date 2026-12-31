@@ -43,22 +43,22 @@ def test_get_page_success():
     assert result == payload
 
 
-def test_get_page_429_returns_empty(capsys):
+def test_get_page_429_raises(capsys):
     resp = _make_response(429, headers={"X-RateLimit-Reset": "1700000000"})
     client = _mock_client(resp)
-    result = _get_page(client, {}, {})
-    assert result == {}
+    with pytest.raises(httpx.HTTPStatusError):
+        _get_page(client, {}, {})
     captured = capsys.readouterr()
     assert "rate limited" in captured.err
     assert "429" in captured.err
     assert "1700000000" in captured.err
 
 
-def test_get_page_403_returns_empty(capsys):
+def test_get_page_403_raises(capsys):
     resp = _make_response(403, headers={})
     client = _mock_client(resp)
-    result = _get_page(client, {}, {})
-    assert result == {}
+    with pytest.raises(httpx.HTTPStatusError):
+        _get_page(client, {}, {})
     captured = capsys.readouterr()
     assert "rate limited" in captured.err
     assert "403" in captured.err
@@ -67,8 +67,8 @@ def test_get_page_403_returns_empty(capsys):
 def test_get_page_429_no_reset_header(capsys):
     resp = _make_response(429, headers={})
     client = _mock_client(resp)
-    result = _get_page(client, {}, {})
-    assert result == {}
+    with pytest.raises(httpx.HTTPStatusError):
+        _get_page(client, {}, {})
     captured = capsys.readouterr()
     assert "unknown" in captured.err
 
