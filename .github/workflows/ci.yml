@@ -13,9 +13,8 @@ jobs:
       install-command: pip install -r requirements.txt -r requirements-dev.txt
       ruff-version: "0.17.3"
       coverage-threshold: 90
-      # 型チェックは警告扱い(#21-#23 完了後に strict 化 = type-check-mode を block に)
       type-check: pyright
-      type-check-mode: warn
+      type-check-mode: block
       type-check-paths: collectors/ oss_radar/ ingest.py search.py mcp_server.py models.py
 
   # pip-audit は audit.yml へ移動(新規脆弱性で無関係な PR を止めない・週次 schedule で検知)

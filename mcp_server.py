@@ -106,7 +106,7 @@ async def on_list_tools(ctx, params) -> types.ListToolsResult:
                     "github-trending Qdrant コレクションをセマンティック検索する。"
                     "収集済みのGitHubトレンドOSSを自然言語で検索できる。"
                 ),
-                inputSchema=SEARCH_SCHEMA,
+                input_schema=SEARCH_SCHEMA,
             )
         ]
     )
@@ -116,7 +116,7 @@ async def on_call_tool(ctx, params) -> types.CallToolResult:
     if params.name != "search_trending":
         return types.CallToolResult(
             content=[types.TextContent(type="text", text=f"Unknown tool: {params.name}")],
-            isError=True,
+            is_error=True,
         )
 
     args = params.arguments or {}
@@ -131,13 +131,13 @@ async def on_call_tool(ctx, params) -> types.CallToolResult:
     except (ValueError, TypeError):
         return types.CallToolResult(
             content=[types.TextContent(type="text", text="stars_min と limit は整数で指定してください")],
-            isError=True,
+            is_error=True,
         )
 
     if not query:
         return types.CallToolResult(
             content=[types.TextContent(type="text", text="query は必須です")],
-            isError=True,
+            is_error=True,
         )
 
     try:
@@ -154,7 +154,7 @@ async def on_call_tool(ctx, params) -> types.CallToolResult:
     except Exception as e:
         return types.CallToolResult(
             content=[types.TextContent(type="text", text=f"検索エラー: {e}")],
-            isError=True,
+            is_error=True,
         )
 
     if not results:
@@ -165,7 +165,7 @@ async def on_call_tool(ctx, params) -> types.CallToolResult:
                     text="結果なし。まず `python main.py` で収集してください。",
                 )
             ],
-            isError=False,
+            is_error=False,
         )
 
     rows = []
@@ -186,7 +186,7 @@ async def on_call_tool(ctx, params) -> types.CallToolResult:
 
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=json.dumps(rows, ensure_ascii=False, indent=2))],
-        isError=False,
+        is_error=False,
     )
 
 

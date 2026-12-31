@@ -7,6 +7,17 @@ Release type: `service`
 
 ---
 
+## Status / 現状
+
+- Updated: 2026-12-27 / 更新日: 2026-12-27
+- Stage: collects trending repositories from four sources and offers semantic search through a CLI and an MCP server. The last change on `main` was on 2026-12-12, and its CI passed with 180 tests. / 段階: 4 つの収集元から流行のリポジトリを集め、CLI と MCP サーバーで意味検索できる。`main` の最後の変更は 2026-12-12 で、その CI はテスト 180 件が通った。
+- Next: run CI on and review the fixes for lost license data (#173, PR #179) and hidden fetch failures (#174, PR #181). / 次にやること: ライセンス情報が消える不具合(#173、PR #179)と、取得の失敗が見えない不具合(#174、PR #181)の直しの CI を動かし、レビューする。
+
+## Analysis / 分析
+
+- [Analysis](docs/analysis.md) (Japanese): guidelines for changes, assessment, and improvements / 改修の指針・観点別の評価・改善点
+- [Metrics](docs/metrics.csv): weekly commits, pull requests, and issues / 週ごとのコミット・PR・Issue など
+
 ## English
 
 GitHub trending collector & semantic search — collects OSS trends from multiple sources and stores them in Qdrant for semantic search.
